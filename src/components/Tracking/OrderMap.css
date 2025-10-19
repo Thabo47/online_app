@@ -1,0 +1,154 @@
+.order-map-container {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background: white;
+}
+
+.order-map {
+  position: relative;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-bottom: 1px solid #e1e8ed;
+}
+
+.mock-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at 20% 30%, #64b5f6 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, #42a5f5 0%, transparent 50%),
+    linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+}
+
+.map-marker {
+  position: absolute;
+  font-size: 1.5rem;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  z-index: 10;
+  animation: float 3s ease-in-out infinite;
+}
+
+.map-marker.current-location {
+  top: 40%;
+  left: 30%;
+  animation-delay: 0s;
+}
+
+.map-marker.destination {
+  top: 60%;
+  left: 70%;
+  animation-delay: 1.5s;
+}
+
+.route-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    linear-gradient(
+      to bottom right,
+      transparent 30%,
+      #ff6b6b 30%,
+      #ff6b6b 35%,
+      transparent 35%
+    ),
+    linear-gradient(
+      to top left,
+      transparent 60%,
+      #ff6b6b 60%,
+      #ff6b6b 65%,
+      transparent 65%
+    );
+  opacity: 0.6;
+  z-index: 5;
+}
+
+.eta-display {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #2c3e50;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  border: 2px solid #3498db;
+  z-index: 10;
+}
+
+.map-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #7f8c8d;
+  font-size: 1.1rem;
+}
+
+.map-legend {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-top: 1px solid #e1e8ed;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: #34495e;
+}
+
+.legend-marker {
+  font-size: 1.2rem;
+}
+
+.legend-marker.route {
+  color: #ff6b6b;
+  font-weight: bold;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translate(-50%, -50%) translateY(0px);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-5px);
+  }
+}
+
+/* Real map integration styles */
+.real-map-container {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.real-map-container .map-container {
+  height: 400px;
+  width: 100%;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .map-legend {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+    padding: 0.75rem;
+  }
+  
+  .eta-display {
+    top: 10px;
+    right: 10px;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
