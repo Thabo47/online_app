@@ -1,71 +1,399 @@
+/* Home Page Styles - Fully Responsive */
 .home {
-  min-height: calc(100vh - 80px);
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: relative;
+  overflow-x: hidden;
 }
 
+/* Hero Section */
 .hero {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 4rem 1rem;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
   text-align: center;
+  color: white;
+  position: relative;
+}
+
+.hero-content {
+  max-width: min(90%, 800px);
+  width: 100%;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
 }
 
 .hero-content h1 {
-  font-size: 3rem;
-  margin-bottom: 1rem;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .hero-content p {
-  font-size: 1.2rem;
-  margin-bottom: 2rem;
+  font-size: clamp(1rem, 4vw, 1.25rem);
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
   opacity: 0.9;
+  font-weight: 400;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
+/* CTA Button - Responsive */
 .cta-button {
-  display: inline-block;
-  background-color: #e74c3c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
   color: white;
-  padding: 1rem 2rem;
+  padding: clamp(0.875rem, 3vw, 1.25rem) clamp(1.5rem, 5vw, 2.5rem);
+  border-radius: 50px;
   text-decoration: none;
-  border-radius: 5px;
-  font-size: 1.1rem;
-  transition: background-color 0.3s;
+  font-weight: 600;
+  font-size: clamp(1rem, 3vw, 1.1rem);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+  border: none;
+  cursor: pointer;
+  min-height: 54px;
+  width: auto;
+  min-width: 200px;
+  max-width: 300px;
 }
 
 .cta-button:hover {
-  background-color: #c0392b;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
 }
 
+.cta-button:active {
+  transform: translateY(0);
+}
+
+.cta-button::after {
+  content: '→';
+  font-size: 1.1em;
+  transition: transform 0.3s ease;
+}
+
+.cta-button:hover::after {
+  transform: translateX(3px);
+}
+
+/* Features Section */
 .features {
-  padding: 4rem 1rem;
-  background-color: #f8f9fa;
+  padding: clamp(3rem, 8vw, 6rem) 1rem;
+  background: #f8f9fa;
+  position: relative;
 }
 
-.features .container {
-  max-width: 1200px;
+.container {
+  max-width: min(90%, 1200px);
   margin: 0 auto;
+  width: 100%;
 }
 
 .features h2 {
   text-align: center;
-  margin-bottom: 3rem;
-  font-size: 2.5rem;
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: clamp(2rem, 6vw, 4rem);
+  line-height: 1.3;
 }
 
+/* Feature Grid - Fully Responsive */
 .feature-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-top: 2rem;
+  width: 100%;
 }
 
 .feature {
-  text-align: center;
-  padding: 2rem;
   background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2rem);
+  border-radius: 16px;
+  text-align: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  min-height: 200px;
+}
+
+.feature:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
 }
 
 .feature h3 {
+  font-size: clamp(1.25rem, 4vw, 1.5rem);
+  font-weight: 600;
   color: #2c3e50;
   margin-bottom: 1rem;
+  line-height: 1.3;
+}
+
+.feature p {
+  color: #6c757d;
+  line-height: 1.6;
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
+  margin: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+/* Feature Icons */
+.feature::before {
+  content: '';
+  font-size: clamp(2.5rem, 6vw, 3rem);
+  display: block;
+  margin-bottom: 1.5rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature:nth-child(1)::before {
+  content: '⚖️';
+}
+
+.feature:nth-child(2)::before {
+  content: '💰';
+}
+
+.feature:nth-child(3)::before {
+  content: '🛒';
+}
+
+/* Safe Area Support for Notches */
+@supports(padding: max(0px)) {
+  .hero, .features {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+  
+  .hero {
+    padding-top: max(1rem, env(safe-area-inset-top));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Ultra-wide screen support */
+@media (min-width: 1920px) {
+  .container {
+    max-width: 1400px;
+  }
+  
+  .hero-content h1 {
+    font-size: 4rem;
+  }
+  
+  .hero-content p {
+    font-size: 1.4rem;
+  }
+}
+
+/* Tablet landscape */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+  .hero {
+    min-height: 80vh;
+  }
+  
+  .feature-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Mobile landscape */
+@media (max-width: 767px) and (orientation: landscape) {
+  .hero {
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+  
+  .hero-content h1 {
+    font-size: 2rem;
+  }
+}
+
+/* Small mobile devices */
+@media (max-width: 360px) {
+  .hero-content {
+    max-width: 95%;
+  }
+  
+  .cta-button {
+    min-width: 180px;
+    padding: 0.75rem 1.25rem;
+  }
+  
+  .feature {
+    padding: 1.5rem 1rem;
+    min-height: 180px;
+  }
+}
+
+/* High DPI screens */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .hero-content h1 {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Print styles */
+@media print {
+  .home {
+    background: white !important;
+    color: black !important;
+  }
+  
+  .cta-button {
+    background: black !important;
+    color: white !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .feature,
+  .cta-button {
+    transition: none;
+  }
+  
+  .cta-button:hover::after {
+    transform: none;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .features {
+    background: #1a1a1a;
+  }
+  
+  .feature {
+    background: #2d2d2d;
+    border-color: #404040;
+  }
+  
+  .features h2 {
+    color: #ffffff;
+  }
+  
+  .feature h3 {
+    color: #ffffff;
+  }
+  
+  .feature p {
+    color: #b0b0b0;
+  }
+}
+
+/* Focus styles for accessibility */
+.cta-button:focus-visible {
+  outline: 3px solid #ff6b6b;
+  outline-offset: 2px;
+}
+
+.feature:focus-within {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+/* Loading state */
+.cta-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Touch device optimizations */
+@media (hover: none) {
+  .feature:hover {
+    transform: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  }
+  
+  .cta-button:hover {
+    transform: none;
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+  }
+  
+  .cta-button:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Very large screens (4K and above) */
+@media (min-width: 2560px) {
+  .container {
+    max-width: 1600px;
+  }
+  
+  .hero-content h1 {
+    font-size: 5rem;
+  }
+  
+  .hero-content p {
+    font-size: 1.6rem;
+  }
+  
+  .feature h3 {
+    font-size: 2rem;
+  }
+  
+  .feature p {
+    font-size: 1.3rem;
+  }
+}
+
+/* Foldable devices support */
+@media (max-width: 280px) {
+  .hero-content h1 {
+    font-size: 1.75rem;
+  }
+  
+  .hero-content p {
+    font-size: 0.9rem;
+  }
+  
+  .cta-button {
+    min-width: 160px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+  
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Ensure content never gets too wide on large screens */
+.home {
+  max-width: 100vw;
+}
+
+.hero-content,
+.container {
+  box-sizing: border-box;
 }

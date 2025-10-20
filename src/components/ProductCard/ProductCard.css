@@ -5,11 +5,13 @@
   overflow: hidden;
   transition: all 0.3s ease;
   position: relative;
+  z-index: 1;
 }
 
 .product-card:hover {
   transform: translateY(-8px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  z-index: 2;
 }
 
 .product-image {
@@ -17,6 +19,7 @@
   height: 200px;
   overflow: hidden;
   background: #f8f9fa;
+  z-index: 1;
 }
 
 .product-image img {
@@ -42,6 +45,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  z-index: 3;
 }
 
 .stock-badge {
@@ -54,6 +58,7 @@
   border-radius: 20px;
   font-size: 0.75rem;
   font-weight: 600;
+  z-index: 3;
 }
 
 .special-badge {
@@ -66,10 +71,13 @@
   border-radius: 20px;
   font-size: 0.75rem;
   font-weight: 600;
+  z-index: 3;
 }
 
 .product-info {
   padding: 1.5rem;
+  position: relative;
+  z-index: 1;
 }
 
 .product-name {
@@ -145,6 +153,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  position: relative;
+  z-index: 2;
 }
 
 .add-to-cart-btn:hover:not(:disabled) {
@@ -171,4 +181,44 @@
   padding: 1rem;
   border-radius: 8px;
   font-weight: 600;
+}
+
+/* Wishlist button positioning */
+.product-card .wishlist-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+.product-card .wishlist-btn.small {
+  padding: 0.4rem;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+/* Ensure proper stacking in grid */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 768px) {
+  .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .product-image {
+    height: 180px;
+  }
+  
+  .product-info {
+    padding: 1.25rem;
+  }
 }

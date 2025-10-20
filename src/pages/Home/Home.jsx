@@ -5,6 +5,11 @@ import './Home.css';
 const Home = () => {
   return (
     <div className="home">
+      {/* Floating Background Elements */}
+      <div className="floating-element"></div>
+      <div className="floating-element"></div>
+      <div className="floating-element"></div>
+      
       <section className="hero">
         <div className="hero-content">
           <h1>Shop Across Multiple Retailers</h1>

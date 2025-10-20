@@ -21,7 +21,7 @@ function App() {
       <Router>
         <div className="App">
           <Header />
-          <main>
+          <main className="main-content">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/products" element={<ProductListing />} />
