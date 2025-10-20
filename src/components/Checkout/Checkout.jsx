@@ -39,6 +39,10 @@ const Checkout = () => {
     }
 
     try {
+      // Calculate shipping
+      const shippingCost = total > 200 ? 0 : 49;
+      const finalTotal = total + shippingCost;
+
       // Create order
       const orderData = {
         userId: user.id,
@@ -51,7 +55,9 @@ const Checkout = () => {
           retailer: item.retailer,
           retailerName: item.retailerName
         })),
-        total,
+        total: finalTotal,
+        subtotal: total,
+        shipping: shippingCost,
         shippingAddress,
         paymentMethod,
         status: 'pending',
@@ -62,9 +68,10 @@ const Checkout = () => {
       
       // Process payment
       await dispatch(processOrderPayment({
-        order: orderResult,
-        user,
-        paymentMethod
+        orderId: orderResult.id,
+        amount: finalTotal,
+        paymentMethod,
+        user: user
       })).unwrap();
 
       // Clear cart
@@ -93,6 +100,10 @@ const Checkout = () => {
       </div>
     );
   }
+
+  // Calculate shipping and totals
+  const shippingCost = total > 200 ? 0 : 49;
+  const finalTotal = total + shippingCost;
 
   return (
     <div className="checkout">
@@ -301,7 +312,7 @@ const Checkout = () => {
                     className="pay-now-button"
                     disabled={loading || paymentLoading}
                   >
-                    {paymentLoading ? 'Processing...' : `Pay R${total.toFixed(2)}`}
+                    {paymentLoading ? 'Processing Payment...' : `Pay R${finalTotal.toFixed(2)}`}
                   </button>
                 </div>
               </form>
@@ -335,7 +346,7 @@ const Checkout = () => {
               </div>
               <div className="total-row">
                 <span>Shipping</span>
-                <span>R{total > 200 ? '0.00' : '49.00'}</span>
+                <span>R{shippingCost.toFixed(2)}</span>
               </div>
               {total <= 200 && (
                 <div className="shipping-note">
@@ -344,7 +355,7 @@ const Checkout = () => {
               )}
               <div className="total-row grand-total">
                 <span>Total</span>
-                <span>R{(total + (total > 200 ? 0 : 49)).toFixed(2)}</span>
+                <span>R{finalTotal.toFixed(2)}</span>
               </div>
             </div>
           </div>

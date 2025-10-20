@@ -11,6 +11,7 @@ const Orders = () => {
 
   useEffect(() => {
     if (user) {
+      console.log('Fetching orders for user:', user.id);
       dispatch(fetchUserOrders(user.id));
     }
   }, [dispatch, user]);
@@ -35,23 +36,6 @@ const Orders = () => {
       case 'cancelled': return '❌';
       default: return '●';
     }
-  };
-
-  const getStatusSteps = (order) => {
-    const steps = [
-      { status: 'pending', label: 'Order Placed', date: order.createdAt },
-      { status: 'confirmed', label: 'Confirmed', date: order.confirmedAt },
-      { status: 'processing', label: 'Processing', date: order.processingAt },
-      { status: 'shipped', label: 'Shipped', date: order.shippedAt },
-      { status: 'delivered', label: 'Delivered', date: order.deliveredAt }
-    ];
-
-    const currentIndex = steps.findIndex(step => step.status === order.status);
-    return steps.map((step, index) => ({
-      ...step,
-      completed: index <= currentIndex,
-      current: index === currentIndex
-    }));
   };
 
   if (!user) {
@@ -115,6 +99,11 @@ const Orders = () => {
                     <p className="order-date">
                       Placed on {new Date(order.createdAt).toLocaleDateString()}
                     </p>
+                    {order.deliveredAt && (
+                      <p className="order-delivered">
+                        Delivered on {new Date(order.deliveredAt).toLocaleDateString()}
+                      </p>
+                    )}
                   </div>
                   <div className="order-status">
                     <span 
@@ -128,41 +117,21 @@ const Orders = () => {
                   </div>
                 </div>
 
-                <div className="order-timeline">
-                  {getStatusSteps(order).map((step, index) => (
-                    <div key={step.status} className="timeline-step">
-                      <div className={`step-indicator ${step.completed ? 'completed' : ''} ${step.current ? 'current' : ''}`}>
-                        {step.completed ? '✓' : index + 1}
-                      </div>
-                      <div className="step-info">
-                        <span className="step-label">{step.label}</span>
-                        {step.date && (
-                          <span className="step-date">
-                            {new Date(step.date).toLocaleDateString()}
-                          </span>
-                        )}
-                      </div>
-                      {index < 4 && <div className={`step-connector ${step.completed ? 'completed' : ''}`} />}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="order-items">
+                <div className="order-items-preview">
                   <h4>Items ({order.items.length})</h4>
-                  <div className="items-grid">
-                    {order.items.map(item => (
-                      <div key={item.id} className="order-item">
+                  <div className="items-preview-grid">
+                    {order.items.slice(0, 3).map(item => (
+                      <div key={item.id} className="preview-item">
                         <img src={item.image} alt={item.name} />
-                        <div className="item-details">
-                          <h5>{item.name}</h5>
-                          <p className="retailer">{item.retailerName}</p>
-                          <p className="quantity">Qty: {item.quantity}</p>
-                        </div>
-                        <div className="item-price">
-                          R{(item.price * item.quantity).toFixed(2)}
-                        </div>
+                        <span className="item-name">{item.name}</span>
+                        <span className="item-quantity">x{item.quantity}</span>
                       </div>
                     ))}
+                    {order.items.length > 3 && (
+                      <div className="more-items">
+                        +{order.items.length - 3} more items
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -171,13 +140,13 @@ const Orders = () => {
                     to={`/tracking/${order.id}`} 
                     className="track-package-btn"
                   >
-                    Track Package
+                    📍 Track Package
                   </Link>
                   <button className="reorder-btn">
-                    Reorder
+                    🔄 Reorder
                   </button>
                   <Link to={`/order/${order.id}`} className="view-details-btn">
-                    View Details
+                    👁️ View Details
                   </Link>
                 </div>
               </div>

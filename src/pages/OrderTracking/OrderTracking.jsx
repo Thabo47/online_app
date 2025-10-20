@@ -1,7 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { fetchOrderTracking, fetchLiveLocation, startLiveTracking, stopLiveTracking } from '../../store/slices/trackingSlice';
+import { 
+  fetchOrderTracking, 
+  fetchLiveLocation, 
+  startLiveTracking, 
+  stopLiveTracking,
+  clearRefreshInterval 
+} from '../../store/slices/trackingSlice';
 import OrderMap from '../../components/Tracking/OrderMap';
 import TrackingTimeline from '../../components/Tracking/TrackingTimeline';
 import './OrderTracking.css';
@@ -9,39 +15,57 @@ import './OrderTracking.css';
 const OrderTracking = () => {
   const { orderId } = useParams();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { currentOrder, loading, error, liveTracking } = useSelector(state => state.tracking);
   const { user } = useSelector(state => state.auth);
   const [refreshInterval, setRefreshInterval] = useState(null);
 
   useEffect(() => {
     if (orderId) {
+      console.log('Loading tracking for order:', orderId);
       dispatch(fetchOrderTracking(orderId));
     }
-  }, [dispatch, orderId]);
 
-  useEffect(() => {
-    // Set up live tracking if order is out for delivery
-    if (currentOrder && currentOrder.status === 'out_for_delivery' && !liveTracking) {
-      dispatch(startLiveTracking());
-      startLiveUpdates();
-    }
-
+    // Cleanup on unmount
     return () => {
       if (refreshInterval) {
         clearInterval(refreshInterval);
       }
       dispatch(stopLiveTracking());
+      dispatch(clearRefreshInterval());
     };
-  }, [currentOrder, liveTracking]);
+  }, [dispatch, orderId]);
 
-  const startLiveUpdates = () => {
-    const interval = setInterval(() => {
-      if (orderId && currentOrder?.status === 'out_for_delivery') {
-        dispatch(fetchLiveLocation(orderId));
+  useEffect(() => {
+    // Set up live tracking if order is out for delivery
+    if (currentOrder && currentOrder.status === 'out_for_delivery' && !liveTracking) {
+      console.log('Starting live tracking for order:', currentOrder.orderId);
+      dispatch(startLiveTracking());
+      
+      // Start live location updates
+      const interval = setInterval(() => {
+        dispatch(fetchLiveLocation(currentOrder.orderId));
+      }, 10000); // Update every 10 seconds
+      
+      setRefreshInterval(interval);
+      
+      // Initial location fetch
+      dispatch(fetchLiveLocation(currentOrder.orderId));
+    }
+
+    // Cleanup live tracking when order is delivered or component unmounts
+    return () => {
+      if (refreshInterval) {
+        clearInterval(refreshInterval);
+        setRefreshInterval(null);
       }
-    }, 10000); // Update every 10 seconds
+    };
+  }, [currentOrder, liveTracking, dispatch]);
 
-    setRefreshInterval(interval);
+  const handleRetry = () => {
+    if (orderId) {
+      dispatch(fetchOrderTracking(orderId));
+    }
   };
 
   const getStatusDisplay = (status) => {
@@ -63,22 +87,25 @@ const OrderTracking = () => {
     const deliveryDate = new Date(currentOrder.estimatedDelivery);
     const now = new Date();
     const diffTime = deliveryDate - now;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
     
-    if (diffDays <= 0) {
+    if (diffHours <= 0) {
       return 'Today';
-    } else if (diffDays === 1) {
+    } else if (diffHours <= 24) {
       return 'Tomorrow';
     } else {
+      const diffDays = Math.ceil(diffHours / 24);
       return `In ${diffDays} days`;
     }
   };
 
+  // Redirect if not authenticated
   if (!user) {
     return (
       <div className="order-tracking">
         <div className="container">
           <div className="auth-required">
+            <div className="auth-icon">🔒</div>
             <h2>Sign In Required</h2>
             <p>Please sign in to track your orders.</p>
             <Link to="/auth" className="sign-in-btn">Sign In</Link>
@@ -95,7 +122,7 @@ const OrderTracking = () => {
           <div className="loading-state">
             <div className="loading-spinner"></div>
             <h2>Loading Order Tracking...</h2>
-            <p>Getting the latest delivery information</p>
+            <p>Getting the latest delivery information for order #{orderId}</p>
           </div>
         </div>
       </div>
@@ -109,10 +136,15 @@ const OrderTracking = () => {
           <div className="error-state">
             <div className="error-icon">❌</div>
             <h2>Unable to Load Tracking</h2>
-            <p>{error || 'Order tracking information not available.'}</p>
-            <Link to="/orders" className="back-to-orders-btn">
-              Back to Orders
-            </Link>
+            <p>{error || `Order tracking information not available for order #${orderId}.`}</p>
+            <div className="error-actions">
+              <button onClick={handleRetry} className="retry-btn">
+                Try Again
+              </button>
+              <Link to="/orders" className="back-to-orders-btn">
+                Back to Orders
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -159,7 +191,7 @@ const OrderTracking = () => {
               destination={{
                 lat: -26.2041,
                 lng: 28.0473,
-                address: '123 Main St, Johannesburg, 2000' // Mock delivery address
+                address: '123 Main St, Johannesburg, 2000'
               }}
               height="300px"
             />
@@ -167,7 +199,7 @@ const OrderTracking = () => {
             {liveTracking && (
               <div className="live-tracking-indicator">
                 <span className="live-dot"></span>
-                Live Tracking Active
+                Live Tracking Active - Updating every 10 seconds
               </div>
             )}
           </div>

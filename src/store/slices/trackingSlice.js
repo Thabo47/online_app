@@ -1,11 +1,11 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
-// Mock tracking service
+// Mock tracking service with better data
 const trackingService = {
   getOrderTracking: async (orderId) => {
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, 800));
     
-    // Mock tracking data with different stages
+    // Enhanced mock tracking data
     const trackingStages = {
       'ORD_123456': {
         orderId: 'ORD_123456',
@@ -22,19 +22,19 @@ const trackingService = {
         timeline: [
           {
             status: 'ordered',
-            description: 'Order placed',
+            description: 'Order placed successfully',
             timestamp: '2024-01-15T10:30:00Z',
             location: 'Online Store'
           },
           {
             status: 'confirmed',
-            description: 'Order confirmed',
+            description: 'Order confirmed and payment processed',
             timestamp: '2024-01-15T11:45:00Z',
             location: 'Distribution Center'
           },
           {
             status: 'processing',
-            description: 'Preparing for shipment',
+            description: 'Preparing your items for shipment',
             timestamp: '2024-01-15T14:20:00Z',
             location: 'Warehouse'
           },
@@ -46,13 +46,13 @@ const trackingService = {
           },
           {
             status: 'out_for_delivery',
-            description: 'Out for delivery',
+            description: 'Out for delivery in your area',
             timestamp: '2024-01-17T08:30:00Z',
             location: 'Your Area'
           },
           {
             status: 'delivered',
-            description: 'Delivered',
+            description: 'Delivered successfully',
             timestamp: '2024-01-17T14:20:00Z',
             location: 'Your Address'
           }
@@ -73,19 +73,19 @@ const trackingService = {
         timeline: [
           {
             status: 'ordered',
-            description: 'Order placed',
+            description: 'Order placed successfully',
             timestamp: '2024-01-18T09:15:00Z',
             location: 'Online Store'
           },
           {
             status: 'confirmed',
-            description: 'Order confirmed',
+            description: 'Order confirmed and payment processed',
             timestamp: '2024-01-18T10:30:00Z',
             location: 'Distribution Center'
           },
           {
             status: 'processing',
-            description: 'Preparing for shipment',
+            description: 'Preparing your items for shipment',
             timestamp: '2024-01-18T13:45:00Z',
             location: 'Warehouse'
           },
@@ -97,7 +97,7 @@ const trackingService = {
           },
           {
             status: 'out_for_delivery',
-            description: 'Out for delivery',
+            description: 'Out for delivery in your area',
             timestamp: '2024-01-19T11:00:00Z',
             location: 'Your Area'
           }
@@ -105,17 +105,23 @@ const trackingService = {
       }
     };
     
-    return trackingStages[orderId] || null;
+    const tracking = trackingStages[orderId];
+    if (!tracking) {
+      throw new Error(`Order ${orderId} not found`);
+    }
+    
+    return tracking;
   },
   
   getLiveLocation: async (orderId) => {
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise(resolve => setTimeout(resolve, 1500));
     
     // Simulate moving delivery locations
     const locations = {
       'ORD_123457': {
         lat: -26.1950 + (Math.random() - 0.5) * 0.01,
         lng: 28.0346 + (Math.random() - 0.5) * 0.01,
+        address: 'Moving through delivery route...',
         timestamp: new Date().toISOString()
       }
     };
@@ -129,9 +135,12 @@ export const fetchOrderTracking = createAsyncThunk(
   'tracking/fetchOrderTracking',
   async (orderId, { rejectWithValue }) => {
     try {
+      console.log('Fetching tracking for order:', orderId);
       const tracking = await trackingService.getOrderTracking(orderId);
+      console.log('Tracking data received:', tracking);
       return tracking;
     } catch (error) {
+      console.error('Error fetching tracking:', error);
       return rejectWithValue(error.message);
     }
   }
@@ -156,12 +165,14 @@ const trackingSlice = createSlice({
     liveLocations: {},
     loading: false,
     error: null,
-    liveTracking: false
+    liveTracking: false,
+    refreshInterval: null
   },
   reducers: {
     clearTracking: (state) => {
       state.currentOrder = null;
       state.error = null;
+      state.loading = false;
     },
     startLiveTracking: (state) => {
       state.liveTracking = true;
@@ -173,6 +184,15 @@ const trackingSlice = createSlice({
       const { orderId, location } = action.payload;
       if (state.currentOrder && state.currentOrder.orderId === orderId) {
         state.currentOrder.currentLocation = location;
+      }
+    },
+    setRefreshInterval: (state, action) => {
+      state.refreshInterval = action.payload;
+    },
+    clearRefreshInterval: (state) => {
+      if (state.refreshInterval) {
+        clearInterval(state.refreshInterval);
+        state.refreshInterval = null;
       }
     }
   },
@@ -186,10 +206,12 @@ const trackingSlice = createSlice({
       .addCase(fetchOrderTracking.fulfilled, (state, action) => {
         state.loading = false;
         state.currentOrder = action.payload;
+        state.error = null;
       })
       .addCase(fetchOrderTracking.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+        state.currentOrder = null;
       })
       // Fetch live location
       .addCase(fetchLiveLocation.fulfilled, (state, action) => {
@@ -208,7 +230,9 @@ export const {
   clearTracking, 
   startLiveTracking, 
   stopLiveTracking, 
-  updateDeliveryLocation 
+  updateDeliveryLocation,
+  setRefreshInterval,
+  clearRefreshInterval
 } = trackingSlice.actions;
 
 export default trackingSlice.reducer;
